@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Data Visualization</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+
+  <!-- ══ HEADER ══ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <!-- <span class="logo-mark"></span> -->
+        <div>
+          <h1>Car Data Visualization</h1>
+          <p class="subtitle">Cars Dataset (1970–1982)</p>
+        </div>
+      </div>
+      <div class="header-meta">
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ TASKS PANEL ══ -->
+  <!-- <section class="tasks-strip">
+    <div class="task-card">
+      <div class="task-num">01</div>
+      <div class="task-body">
+        <h4>Correlation Analysis</h4>
+        <p>Discover pairwise relationships between MPG, Horsepower, Weight, Displacement &amp; Acceleration. Identify performance clusters by origin.</p>
+        <span class="task-vis">Scatter Plot · Brush Selection</span>
+      </div>
+    </div>
+    <div class="task-card">
+      <div class="task-num">02</div>
+      <div class="task-body">
+        <h4>Temporal Efficiency Trends</h4>
+        <p>Track how fuel efficiency evolved from 1970–1982. Determine which manufacturing regions improved most significantly over time.</p>
+        <span class="task-vis">Multi-Line Chart · Year Aggregation</span>
+      </div>
+    </div>
+    <div class="task-card">
+      <div class="task-num">03</div>
+      <div class="task-body">
+        <h4>Comparative Distribution</h4>
+        <p>Compare average MPG across geographic origins and engine configurations. Identify which cylinder counts produce the most efficient cars.</p>
+        <span class="task-vis">Bar Chart + Box Plot · Filtering</span>
+      </div>
+    </div>
+  </section> -->
+
+  <!-- ══ CONTROLS ══ -->
+  <section class="controls-bar">
+    <div class="controls-inner">
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Filter by Origin</span>
+        <div class="origin-btns">
+          <button class="origin-btn active" data-origin="American">
+            <span class="origin-dot" style="background:#f05d5e"></span>American
+          </button>
+          <button class="origin-btn active" data-origin="European">
+            <span class="origin-dot" style="background:#4d8fd1"></span>European
+          </button>
+          <button class="origin-btn active" data-origin="Japanese">
+            <span class="origin-dot" style="background:#3dbf9a"></span>Japanese
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-separator"></div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Scatter X-Axis</span>
+        <select id="x-attr-select">
+          <option value="Horsepower">Horsepower (hp)</option>
+          <option value="Weight">Weight (lbs)</option>
+          <option value="Displacement">Displacement (cu.in)</option>
+          <option value="Acceleration">Acceleration (0–60s)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-separator"></div>
+
+      <div class="ctrl-group ctrl-stats">
+        <button id="reset-btn" class="reset-btn" title="Clear brush selection">
+          ✕ Clear Selection
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ CHARTS GRID ══ -->
+  <main class="charts-grid">
+
+    <!-- Chart 1: Scatter Plot -->
+    <div class="chart-card" id="card-scatter">
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Scatter Plot</h3>
+          <p class="chart-desc">MPG vs selected attribute — <em>drag to brush-select</em></p>
+        </div>
+      </div>
+      <div class="chart-body">
+        <svg id="scatter-svg"></svg>
+      </div>
+    </div>
+
+    <!-- Chart 2: Line Chart -->
+    <div class="chart-card" id="card-line">
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">MPG Trend Over Time</h3>
+          <p class="chart-desc">Average MPG per model year by origin</p>
+        </div>
+      </div>
+      <div class="chart-body">
+        <svg id="line-svg"></svg>
+      </div>
+    </div>
+
+    <!-- Chart 3: Bar Chart -->
+    <div class="chart-card" id="card-bar">
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Origin Comparison</h3>
+          <p class="chart-desc">Average MPG by origin — grey = all, color = selected</p>
+        </div>
+      </div>
+      <div class="chart-body">
+        <svg id="bar-svg"></svg>
+      </div>
+    </div>
+
+    <!-- Chart 4: Box Plot -->
+    <div class="chart-card" id="card-box">
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">MPG by Cylinder Count</h3>
+          <p class="chart-desc">Distribution of MPG across engine configurations</p>
+        </div>
+      </div>
+      <div class="chart-body">
+        <svg id="box-svg"></svg>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ TOOLTIP ══ -->
+  <div id="tooltip" class="tooltip"></div>
+
+  <!-- ══ INTERACTION GUIDE ══ -->
+  <footer class="guide-footer">
+    <div class="guide-inner">
+      <span class="guide-item"><span class="guide-icon">⬚</span> Drag on scatter to brush-select cars</span>
+      <span class="guide-sep">·</span>
+      <span class="guide-item"><span class="guide-icon">◉</span> Toggle origin buttons to filter all views</span>
+      <span class="guide-sep">·</span>
+      <span class="guide-item"><span class="guide-icon">⇄</span> Change X-axis to explore correlations</span>
+      <span class="guide-sep">·</span>
+      <span class="guide-item"><span class="guide-icon">◎</span> Hover for car details</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
