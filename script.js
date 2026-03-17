@@ -35,10 +35,10 @@ const COLORS = {
 const ORIGINS = ['American', 'European', 'Japanese'];
 
 const ATTR_LABEL = {
-  Horsepower  : 'Horsepower (hp)',
-  Weight      : 'Weight (lbs)',
-  Displacement: 'Displacement (cu.in)',
-  Acceleration: 'Acceleration (0–60s)',
+  Horsepower  : 'Horsepower',
+  Weight      : 'Weight',
+  Displacement: 'Displacement',
+  Acceleration: 'Acceleration',
   MPG         : 'Miles Per Gallon',
 };
 
